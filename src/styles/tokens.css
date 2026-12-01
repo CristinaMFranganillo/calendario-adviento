@@ -1,0 +1,36 @@
+/* Tokens: colores sacados de la ilustración (bermellón, verde abeto, mostaza, tinta) */
+:root {
+  --c-wall: #d9e5eb;
+  --c-ink-deep: #1e2c35;   /* tinta azul noche: títulos, botones y enlaces */
+  --c-title: var(--c-ink-deep);
+  --glow: #ffffffcc;
+  --c-night: #13301f;       /* verde noche de la cabecera */
+  --c-gold: #d8b25c;
+  --c-brass: #9a7428;
+  --c-cream: #f6f1e4;
+  --c-paper: #ffffff;       /* frentes de los cajones: el papel blanco de las láminas */
+  --c-pine: #2e7a40;
+  --c-pine-deep: #1d4f2b;
+  --c-red: #e8432a;
+  --c-yellow: #f6bf2a;
+  --c-green: #3aa64a;
+  --c-ink: #1d1d1b;
+  --c-ink-soft: #4a4f54;
+  --c-muted: #6e6c66;
+  --c-line: #dcd9d1;
+  --c-card: #ffffff;
+  --c-success: #2e7a40;
+  --c-primary: #d8b25c;
+  --c-primary-soft: #f9d46b;
+  --c-cabinet-dark: #1d4f2b;
+
+  --radius-s: 6px;
+  --radius-m: 10px;
+  --radius-l: 18px;
+
+  --font: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --wrap: 1120px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+}

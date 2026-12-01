@@ -1,0 +1,187 @@
+/* ─── Página del día: hoja inferior (móvil) / ventana centrada (tablet y escritorio) ─── */
+body.no-scroll { overflow: hidden; }
+
+.day-layer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.day-backdrop { position: absolute; inset: 0; background: #0e1a1fd9; opacity: 0; transition: opacity 0.2s; }
+.day-sheet {
+  position: relative; width: 100%; max-height: min(92vh, 92dvh); overflow: hidden;
+  display: flex; flex-direction: column;
+  padding: 0 22px;
+  background: var(--c-paper); border-radius: 22px 22px 0 0;
+  box-shadow: 0 -12px 40px #0005;
+  transform: translateY(24px); opacity: 0; transition: transform 0.22s ease, opacity 0.22s;
+}
+.day-layer.in .day-backdrop { opacity: 1; }
+.day-sheet { --c-ink-soft: #4a4f54; --c-muted: #6e6c66; color: #1e2c35; }
+.day-layer.in .day-sheet { transform: none; opacity: 1; }
+
+/* Cabecera ilustrada: la lámina del día a sangre, como en el frente del cajón */
+
+.day-head { margin-top: 22px; }
+.day-head h2 { font: 600 clamp(28px, 6vw, 36px)/1.05 var(--font-display); letter-spacing: -0.025em; color: #1e2c35; text-wrap: balance; }
+
+.day-body { margin-top: 12px; }
+.day-text { margin: 0; font-size: 17px; line-height: 1.6; color: var(--c-ink-soft); white-space: pre-line; max-width: 60ch; }
+.day-img { display: block; width: 100%; height: auto; border-radius: var(--radius-m); margin-bottom: 14px; }
+.day-link { display: inline-block; margin-top: 12px; font-weight: 700; color: #1e2c35; text-underline-offset: 3px; }
+
+.day-foot { margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--c-line); }
+.day-ok { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; font-size: 14.5px; color: var(--c-ink-soft); }
+.day-ok svg { width: 20px; height: 20px; flex: none; color: var(--c-gold); }
+
+@media (min-width: 700px) {
+  .day-layer { align-items: center; padding: 24px; }
+  .day-sheet { max-width: 560px; border-radius: 22px; padding: 0 32px 30px; }
+  .day-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .day-ok { margin: 0; }
+  .day-foot .btn { width: auto; min-width: 200px; }
+}
+
+/* Hoja que asoma del cajón (va entre el hueco y el frente) */
+.door.lifting { z-index: 5; }
+.paper {
+  position: absolute; left: 12%; right: 12%; top: 6%; height: 72%; z-index: 0;
+  display: grid; place-items: center; padding: 12%;
+  background: var(--c-paper); border-radius: 4px;
+  box-shadow: 0 -2px 0 #fff8 inset, 0 6px 14px #0006;
+  pointer-events: none;
+}
+.paper img { width: 100%; height: 100%; object-fit: contain; }
+.paper-fold { position: absolute; left: 0; right: 0; top: 38%; height: 1px; background: #1d1d1b1f; }
+.door .slot { z-index: 0; }
+.door .front { z-index: 1; }
+
+/* Chispa: etiqueta, cita y fuente */
+.spark-quote { margin: 4px 0 10px; padding: 0; }
+.spark-quote p { margin: 0; font: 600 clamp(18px, 4vw, 21px)/1.35 var(--font-display); letter-spacing: -0.015em; color: #1e2c35; text-wrap: pretty; }
+.spark-quote p::before { content: '«'; } .spark-quote p::after { content: '»'; }
+.spark-source { margin: 0 0 14px; font-size: 14px; color: var(--c-muted); }
+.spark-source b { color: var(--c-ink-soft); font-weight: 600; }
+
+/* La ilustración queda fija arriba; solo se desplaza el contenido */
+.day-art { flex: none; }
+.day-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  margin: 0 -22px; padding: 0 22px calc(22px + var(--safe-b));
+  scrollbar-width: thin; scrollbar-color: #1e2c3533 transparent;
+}
+@media (min-width: 700px) { .day-scroll { margin: 0 -32px; padding: 0 32px 30px; } .day-sheet { padding: 0 32px; } }
+
+/* Pie fijo: siempre visible bajo el contenido que se desplaza */
+.day-foot { flex: none; margin: 0 -22px; padding: 14px 22px calc(14px + var(--safe-b)); border-top: 1px solid #1e2c3514; background: var(--c-paper); }
+.day-scroll { padding-bottom: 22px; }
+/* Móvil: la página del día ocupa toda la pantalla */
+@media (max-width: 699px) {
+  .day-sheet { height: 100dvh; max-height: none; border-radius: 0; }
+  .day-art { padding-top: var(--safe-t); }
+}
+@media (min-width: 700px) { .day-foot { margin: 0 -32px; padding: 16px 32px; } .day-scroll { padding-bottom: 24px; } }
+
+/* ─── Cabecera de la página del día ───
+   Franja de color suave según la etiqueta; a la izquierda la etiqueta y la fecha,
+   a la derecha la lámina a sangre, grande y recortada como en el cajón. */
+.day-art {
+  --tint: #edf2f4; --accent: #1e2c35;
+  position: relative; flex: none; overflow: hidden;
+  height: clamp(132px, 24vh, 196px); margin: 0 -22px;
+  background: var(--tint);
+}
+.day-art--leer { --tint: #f7ece8; --accent: #9a2f1c; }
+.day-art--escuchar { --tint: #f6f0e1; --accent: #7d5a17; }
+.day-art--pensar { --tint: #e9eef1; --accent: #1e2c35; }
+.day-art--pausar { --tint: #e6eff3; --accent: #33596b; }
+.day-art img {
+  position: absolute; right: -6%; top: 50%; height: 135%; width: auto; max-width: 60%;
+  object-fit: contain; object-position: right center;
+  transform: translateY(-46%) rotate(-5deg);
+}
+.day-meta {
+  position: absolute; left: 22px; bottom: 18px; z-index: 1;
+  display: grid; gap: 4px;
+}
+.spark-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 600; color: var(--accent);
+}
+.spark-tag::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+.day-date { font-size: 14px; color: #4a4f54; }
+.day-close {
+  position: absolute; top: calc(10px + var(--safe-t)); right: 10px; z-index: 3;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: #ffffffd9; color: #1e2c35; box-shadow: 0 1px 3px #1e2c3526;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); transition: background 0.15s;
+}
+.day-close:hover { background: #fff; }
+.day-close svg { width: 18px; height: 18px; }
+@media (min-width: 700px) {
+  .day-art { margin: 0 -32px; }
+  .day-meta { left: 32px; bottom: 22px; }
+  .day-close { top: 12px; right: 12px; }
+}
+
+/* ─── Final: tarjeta de Navidad ─── */
+.finale {
+  width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 18px;
+  overflow: auto; background: #fff; color: var(--c-ink-deep); outline: none;
+  --c-ink-soft: #4a4f54; --c-title: #1e2c35;
+  box-shadow: 0 40px 80px -30px #000c, 0 0 0 1px #00000010;
+  animation: finale-in 0.6s cubic-bezier(.2,.8,.2,1) both;
+}
+.finale::backdrop { background: #0b1418b3; backdrop-filter: blur(3px); animation: fade-in 0.4s both; }
+.finale.closing { animation: finale-out 0.26s ease both; }
+.finale.closing::backdrop { animation: fade-in 0.26s reverse both; }
+@keyframes finale-in { from { opacity: 0; transform: translateY(24px) scale(0.96); } }
+@keyframes finale-out { to { opacity: 0; transform: translateY(12px) scale(0.98); } }
+@keyframes fade-in { from { opacity: 0; } }
+
+/* Cielo de Nochebuena con la estrella del árbol */
+.finale-sky {
+  position: relative; height: 168px; overflow: hidden; display: grid; place-items: center;
+  background:
+    radial-gradient(closest-side at 50% 58%, #f3c96b66, #f3c96b00 75%),
+    radial-gradient(1px 1px at 14% 24%, #fffa 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 82% 18%, #fff9 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 70%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 26% 76%, #fff7 50%, transparent 51%),
+    linear-gradient(180deg, #0e1a1f, #172a33);
+}
+.finale-star { width: 132px; filter: drop-shadow(0 0 10px #f1cf7a) drop-shadow(0 0 30px #e2b84a99); animation: star-pop 0.9s 0.25s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes star-pop { from { transform: scale(0) rotate(-40deg); opacity: 0; } }
+.finale-sparks i {
+  position: absolute; top: -8px; width: 4px; height: 4px; border-radius: 50%; background: #f6dc98; box-shadow: 0 0 6px #f1cf7a;
+  opacity: 0;
+}
+.finale-sparks i:nth-child(1) { left: 5%; animation-delay: 0.00s; }
+.finale-sparks i:nth-child(2) { left: 42%; animation-delay: 0.61s; }
+.finale-sparks i:nth-child(3) { left: 79%; animation-delay: 1.22s; }
+.finale-sparks i:nth-child(4) { left: 20%; animation-delay: 1.83s; }
+.finale-sparks i:nth-child(5) { left: 57%; animation-delay: 2.44s; }
+.finale-sparks i:nth-child(6) { left: 94%; animation-delay: 3.05s; }
+.finale-sparks i:nth-child(7) { left: 35%; animation-delay: 3.66s; }
+.finale-sparks i:nth-child(8) { left: 72%; animation-delay: 4.27s; }
+.finale-sparks i:nth-child(9) { left: 13%; animation-delay: 0.38s; }
+.finale-sparks i:nth-child(10) { left: 50%; animation-delay: 0.99s; }
+.finale-sparks i:nth-child(11) { left: 87%; animation-delay: 1.60s; }
+.finale-sparks i:nth-child(12) { left: 28%; animation-delay: 2.21s; }
+.finale-sparks i:nth-child(13) { left: 65%; animation-delay: 2.82s; }
+.finale-sparks i:nth-child(14) { left: 6%; animation-delay: 3.43s; }
+@media (prefers-reduced-motion: no-preference) {
+  .finale-rays { animation: rays 3s 1s ease-in-out infinite; }
+  .finale-sparks i { animation: spark 4.5s linear infinite; }
+}
+@keyframes spark { 10% { opacity: 0.9; } 100% { transform: translateY(190px); opacity: 0; } }
+
+.finale-body { padding: 26px clamp(22px, 6vw, 34px) 26px; text-align: center; }
+.finale-body p { margin: 0 0 12px; font-size: 15.5px; line-height: 1.6; color: var(--c-ink-soft); text-wrap: pretty; }
+.finale-body .finale-kicker {
+  display: inline-flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-brass);
+}
+.finale-kicker::before, .finale-kicker::after { content: ''; width: 18px; height: 1.5px; background: currentColor; opacity: 0.6; }
+.finale-title { font: 600 clamp(36px, 9vw, 46px)/1 var(--font-display); letter-spacing: -0.03em; color: var(--c-ink-deep); margin-bottom: 16px; }
+.finale-body .finale-note { font-size: 14px; color: var(--c-brass); }
+.finale-body .finale-sign { margin: 18px 0 22px; font: 600 20px/1 var(--font-display); color: var(--c-ink-deep); }
+.finale-sign::before { content: '— '; color: var(--c-brass); }
+.finale-actions { display: grid; gap: 10px; }
+@media (min-width: 420px) { .finale-actions { grid-template-columns: 1fr auto; } }
+.btn-ghost { background: none; color: var(--c-ink-deep); box-shadow: inset 0 0 0 1.5px #1e2c3533; }
