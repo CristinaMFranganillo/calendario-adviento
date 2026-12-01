@@ -37,6 +37,17 @@ body.no-scroll { overflow: hidden; }
   .day-foot .btn { width: auto; min-width: 200px; }
 }
 
+/* Transformación cajón → página: durante la animación la hoja no usa sus transiciones CSS */
+.day-sheet { --sheet-r: 22px; }
+@media (max-width: 699px) { .day-sheet { --sheet-r: 0px; } }
+.day-layer.morphing .day-sheet { transition: none; opacity: 1; transform: none; transform-origin: 0 0; will-change: transform, clip-path; }
+.day-layer.morphing .day-backdrop { transition: opacity 0.42s ease; }
+/* Copia del frente del cajón que viaja encima de la hoja mientras crece */
+.morph-ghost {
+  position: absolute; inset: auto; left: 0; top: 0; z-index: 10;
+  transform-origin: 0 0; overflow: hidden; border-radius: 4px;
+  pointer-events: none;
+}
 /* Hoja que asoma del cajón (va entre el hueco y el frente) */
 .door.lifting { z-index: 5; }
 .paper {
@@ -44,10 +55,13 @@ body.no-scroll { overflow: hidden; }
   display: grid; place-items: center; padding: 12%;
   background: var(--c-paper); border-radius: 4px;
   box-shadow: 0 -2px 0 #fff8 inset, 0 6px 14px #0006;
-  pointer-events: none;
+  pointer-events: none; will-change: transform;
 }
 .paper img { width: 100%; height: 100%; object-fit: contain; }
 .paper-fold { position: absolute; left: 0; right: 0; top: 38%; height: 1px; background: #1d1d1b1f; }
+.day-layer.rising .day-sheet { transition: none; opacity: 0; }
+.day-layer.rising .day-backdrop { transition: opacity 0.55s ease 0.14s; }
+.morph-ghost.paper { inset: auto; left: 0; top: 0; right: auto; }
 .door .slot { z-index: 0; }
 .door .front { z-index: 1; }
 
@@ -91,12 +105,20 @@ body.no-scroll { overflow: hidden; }
 .day-art--pensar { --tint: #e9eef1; --accent: #1e2c35; }
 .day-art--pausar { --tint: #e6eff3; --accent: #33596b; }
 /* Lámina entera a la derecha: el número de cada día siempre se ve completo */
-.day-art img {
-  position: absolute; left: 44%; top: 13%; width: calc(56% - 64px); height: 74%;
-  object-fit: contain; object-position: center;
-  transform: rotate(-3deg);
-  filter: drop-shadow(0 6px 10px #1e2c3518);
+.day-ill {
+  position: absolute; left: max(44%, 178px); right: 64px; top: 12%; bottom: 12%;
+  display: flex; align-items: center; justify-content: center;
 }
+/* La ilustración se imprime sobre la franja: multiplicar hace que sus blancos tomen el tono de fondo */
+.day-ill img {
+  display: block; width: auto; height: auto; max-width: 100%; max-height: 100%;
+  transform: rotate(-3deg); mix-blend-mode: multiply;
+}
+/* Recortadas de origen: el corte se apoya en el borde de la franja (a sangre), sin girar */
+.day-ill.fit-bottom { top: 18%; bottom: 0; align-items: flex-end; }
+.day-ill.fit-bottom img { transform: translateY(1px); }
+.day-ill.fit-full { top: 0; bottom: 0; left: auto; right: 0; width: 62%; justify-content: flex-end; }
+.day-ill.fit-full img { height: 100%; max-height: none; max-width: none; transform: none; -webkit-mask-image: linear-gradient(to right, transparent, #000 16%); mask-image: linear-gradient(to right, transparent, #000 16%); }
 /* Etiqueta con su icono y, debajo, la fecha */
 .day-meta {
   position: absolute; left: 22px; bottom: 18px; z-index: 1;
@@ -190,3 +212,39 @@ body.no-scroll { overflow: hidden; }
 .finale-actions { display: grid; gap: 10px; }
 @media (min-width: 420px) { .finale-actions { grid-template-columns: 1fr auto; } }
 .btn-ghost { background: none; color: var(--c-ink-deep); box-shadow: inset 0 0 0 1.5px #1e2c3533; }
+
+/* ─── Móvil: textos algo más compactos para desplazar menos ─── */
+@media (max-width: 699px) {
+  .day-art { height: clamp(124px, 19vh, 160px); }
+  .day-head { margin-top: 16px; }
+  .day-head h2 { font-size: 26px; }
+  .spark-quote { margin: 2px 0 8px; }
+  .spark-quote p { font-size: 17px; line-height: 1.32; }
+  .spark-source { font-size: 13px; margin-bottom: 10px; }
+  .day-text { font-size: 15.5px; line-height: 1.55; }
+  .day-link { margin-top: 8px; font-size: 15px; }
+  .day-scroll { padding-bottom: 16px; }
+  .day-foot { padding-top: 10px; padding-bottom: calc(10px + var(--safe-b)); }
+  .day-ok { margin-bottom: 10px; font-size: 13.5px; }
+  .day-foot .btn { min-height: 46px; }
+}
+
+/* ─── Móvil: la tarjeta final cabe entera en la pantalla, sin desplazarse ─── */
+@media (max-width: 699px) {
+  .finale { width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: hidden; display: flex; flex-direction: column; }
+  .finale-sky { height: clamp(88px, 15dvh, 130px); flex: none; }
+  .finale-star { width: clamp(76px, 11dvh, 104px); }
+  .finale-body { padding: 16px 20px 18px; overflow-y: auto; }
+  .finale-body p { font-size: 14px; line-height: 1.5; margin-bottom: 8px; }
+  .finale-body .finale-kicker { font-size: 11px; margin-bottom: 4px; }
+  .finale-title { font-size: 34px; margin-bottom: 10px; }
+  .finale-body .finale-note { font-size: 13px; }
+  .finale-body .finale-sign { margin: 10px 0 14px; font-size: 18px; }
+  .finale-actions { grid-template-columns: 1fr auto; gap: 8px; }
+  .finale-actions .btn { min-height: 46px; white-space: nowrap; padding-inline: 14px; }
+}
+@media (max-width: 699px) and (max-height: 640px) {
+  .finale-sky { height: 72px; }
+  .finale-star { width: 62px; }
+  .finale-title { font-size: 30px; }
+}

@@ -5,6 +5,15 @@
 export const tileSrc = (day: number) => `img/tiles/dia-${String(day).padStart(2, '0')}.webp`;
 
 /**
+ * Ilustraciones que vienen recortadas de origen (en el diseño de Freepik el dibujo se salía de su
+ * tarjeta). En la cabecera del día ese corte se apoya contra el borde de la franja, a sangre,
+ * igual que en los cajones, para que nunca se vea un corte seco:
+ *  - 'bottom': el corte inferior toca el borde de abajo de la franja.
+ *  - 'full': ocupa todo el alto y sale por la derecha (el 1, recortado por los cuatro lados).
+ */
+export const HEAD_FIT: Record<number, 'bottom' | 'full'> = { 1: 'full', 4: 'bottom', 8: 'full', 11: 'bottom', 19: 'bottom' };
+
+/**
  * Encuadre de cada ilustración en el frente del cajón (4:5). No van centradas ni enteras:
  * se agrandan y se salen por los bordes, como una lámina impresa a sangre.
  * w = ancho en % del cajón · l = desplazamiento horizontal (% del ancho) · t = vertical (% del alto) · r = giro en grados.

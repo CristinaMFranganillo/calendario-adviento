@@ -2,7 +2,7 @@ import { asset } from '../config';
 import { DAYS } from '../data/days';
 import { longDate } from '../lib/dates';
 import { esc, icon, reducedMotion } from '../lib/dom';
-import { tileSrc } from '../data/tiles';
+import { HEAD_FIT, tileSrc } from '../data/tiles';
 import { progress } from '../lib/progress';
 import { Day, DayContent } from '../types';
 
@@ -57,7 +57,7 @@ export function openDay(dayNumber: number, onClose: () => void) {
             <span class="day-date">${longDate(day.day)}</span>
           </span>
         </div>
-        <img src="${asset(tileSrc(day.day))}" alt="">
+        <span class="day-ill${HEAD_FIT[day.day] ? ` fit-${HEAD_FIT[day.day]}` : ''}"><img src="${asset(tileSrc(day.day))}" alt=""></span>
       </div>
       <button class="icon-btn day-close" data-close aria-label="Cerrar">${icon.close}</button>
       <div class="day-scroll">
@@ -76,7 +76,7 @@ export function openDay(dayNumber: number, onClose: () => void) {
   const sheetEl = layer.querySelector<HTMLElement>('.day-sheet')!;
   const doorBtn = document.querySelector<HTMLElement>(`.door[data-day="${dayNumber}"]`);
   const animated = !!doorBtn && !reducedMotion();
-  let foldTarget: DOMRect | null = null;
+  let foldTarget: HTMLElement | null = null;
 
   if (animated) {
     unfoldFromDrawer(doorBtn!, layer, sheetEl, dayNumber).then((r) => (foldTarget = r));
@@ -93,8 +93,8 @@ export function openDay(dayNumber: number, onClose: () => void) {
     closing = true;
     document.removeEventListener('keydown', onKey);
     layer.classList.remove('in');
-    if (animated && foldTarget) await foldIntoDrawer(sheetEl, foldTarget);
-    else await wait(200);
+    if (animated && foldTarget && foldTarget.isConnected) await foldIntoDrawer(sheetEl, foldTarget);
+    else await wait(220);
     layer.remove();
     document.body.classList.remove('no-scroll');
     onClose();
@@ -118,77 +118,121 @@ export function openDay(dayNumber: number, onClose: () => void) {
   layer.querySelector<HTMLElement>('.day-close')?.focus({ preventScroll: true });
 }
 
-/* ─── Animación: la página sale del cajón y se despliega ──────────── */
+/* ─── Animación: la hoja sale del cajón y se despliega ──────────────────
+   1. Subida: una hoja con la lámina asoma desde el hueco del cajón (detrás del frente)
+      y sube acelerando.
+   2. Despliegue: sin pausa, la hoja vuela hasta su sitio y se abre (rotateX) frenando
+      suavemente. Acelerar y luego frenar se percibe como un único movimiento.
+   La página crece con escala uniforme y se recorta con clip-path, así el texto no se
+   deforma. Encima viaja la hoja original, que se funde al principio del despliegue. */
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const RISE_MS = 280;
+const UNFOLD_MS = 600;
+const EASE_ACCEL = 'cubic-bezier(.5, 0, 1, 1)';    // sale del cajón cogiendo velocidad
+const EASE_DECEL = 'cubic-bezier(0, 0, .2, 1)';    // llega a su sitio frenando
+const RISE_FROM = 'translateY(58%) scale(.9)';
+const RISE_TO = 'translateY(-92%) scale(1.06)';
+const TILT = 'perspective(900px) rotateX(-32deg)';
 
-/**
- * 1. Una hoja doblada asoma desde el hueco del cajón (detrás del frente) y sube.
- * 2. La hoja se convierte en la página: viaja a su sitio mientras se despliega (rotateX).
- * 3. El contenido aparece cuando la página ya está abierta.
- * Devuelve el rectángulo de la hoja, para volver a guardarla al cerrar.
- */
-async function unfoldFromDrawer(doorBtn: HTMLElement, layer: HTMLElement, sheet: HTMLElement, day: number) {
-  // El dibujo viaja con la hoja; el resto del contenido aparece al final
-  const parts = (Array.from(sheet.children) as HTMLElement[]).filter((el) => !el.classList.contains('day-art') && !el.classList.contains('day-close'));
-  parts.forEach((el) => (el.style.opacity = '0'));
-  sheet.style.opacity = '0';
+const frontOf = (door: HTMLElement) => door.querySelector<HTMLElement>('.front') || door;
 
-  // 1. Hoja doblada dentro del cajón
-  doorBtn.classList.add('lifting');
+function makePaper(door: HTMLElement, day: number) {
   const paper = document.createElement('span');
   paper.className = 'paper';
   paper.innerHTML = `<span class="paper-fold"></span><img src="${asset(tileSrc(day))}" alt="">`;
-  doorBtn.insertBefore(paper, doorBtn.querySelector('.front'));
-  await paper.animate(
-    [
-      { transform: 'translateY(55%) scale(.9)', opacity: 1 },
-      { transform: 'translateY(-30%) scale(1)', offset: 0.6 },
-      { transform: 'translateY(-88%) scale(1.08)', opacity: 1 },
-    ],
-    { duration: 520, easing: EASE, fill: 'forwards' },
-  ).finished;
-
-  // 2. De hoja a página: FLIP desde la hoja hasta su sitio, desplegándose
-  const from = paper.getBoundingClientRect();
-  const to = sheet.getBoundingClientRect();
-  paper.remove();
-  doorBtn.classList.remove('lifting');
-  layer.classList.add('in');
-  const dx = from.left - to.left;
-  const dy = from.top - to.top;
-  const sx = from.width / to.width;
-  const sy = from.height / to.height;
-  sheet.style.transformOrigin = 'top left';
-  sheet.style.opacity = '1';
-  await sheet.animate(
-    [
-      { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy}) perspective(700px) rotateX(-55deg)`, borderRadius: '6px' },
-      { transform: `translate(${dx * 0.35}px, ${dy * 0.35}px) scale(${0.55 + sx * 0.45}, ${0.55 + sy * 0.45}) perspective(900px) rotateX(-18deg)`, offset: 0.55 },
-      { transform: 'none' },
-    ],
-    { duration: 700, easing: EASE },
-  ).finished;
-
-  // 3. Aparece el contenido
-  parts.forEach((el, i) =>
-    el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 60, easing: 'ease-out', fill: 'forwards' }),
-  );
-  return from;
+  door.insertBefore(paper, frontOf(door));
+  return paper;
 }
 
-/** Al cerrar: la página se pliega y vuelve al cajón. */
-async function foldIntoDrawer(sheet: HTMLElement, target: DOMRect) {
+/** Transformación que lleva la página (ya en su sitio) hasta el rectángulo de la hoja. */
+function toPaper(sheet: HTMLElement, pr: DOMRect) {
   const to = sheet.getBoundingClientRect();
-  const dx = target.left - to.left;
-  const dy = target.top - to.top;
-  sheet.style.transformOrigin = 'top left';
-  await sheet.animate(
-    [
-      { transform: 'none', opacity: 1 },
-      { transform: `translate(${dx}px, ${dy + target.height * 0.9}px) scale(${target.width / to.width}, ${target.height / to.height}) perspective(700px) rotateX(-60deg)`, opacity: 0 },
-    ],
-    { duration: 420, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' },
-  ).finished;
+  const s = pr.width / to.width;
+  return {
+    s,
+    transform: `translate(${pr.left - to.left}px, ${pr.top - to.top}px) scale(${s}) ${TILT}`,
+    clip: `inset(0 0 ${Math.max(0, to.height - pr.height / s)}px 0 round ${4 / s}px)`,
+  };
+}
+
+/** Copia de la hoja que viaja encima de la página (compensando su escala) para fundirse con ella. */
+function paperGhost(paper: HTMLElement, sheet: HTMLElement, pr: DOMRect, s: number) {
+  const g = paper.cloneNode(true) as HTMLElement;
+  g.classList.add('morph-ghost');
+  g.style.width = `${pr.width}px`;
+  g.style.height = `${pr.height}px`;
+  g.style.padding = `${pr.width * 0.12}px`;
+  g.style.transform = `scale(${1 / s})`;
+  sheet.appendChild(g);
+  return g;
+}
+
+const contentParts = (sheet: HTMLElement) =>
+  (Array.from(sheet.children) as HTMLElement[]).filter((el) => !el.classList.contains('morph-ghost'));
+
+async function unfoldFromDrawer(doorBtn: HTMLElement, layer: HTMLElement, sheet: HTMLElement, day: number) {
+  // 1. La hoja asoma del cajón y sube
+  layer.classList.add('rising', 'in');
+  doorBtn.classList.add('lifting');
+  const paper = makePaper(doorBtn, day);
+  await paper.animate([{ transform: RISE_FROM }, { transform: RISE_TO }], { duration: RISE_MS, easing: EASE_ACCEL, fill: 'forwards' }).finished;
+
+  // 2. En el mismo fotograma, la página toma el relevo desde la hoja y se despliega
+  const pr = paper.getBoundingClientRect();
+  layer.classList.replace('rising', 'morphing');
+  const m = toPaper(sheet, pr);
+  const ghost = paperGhost(paper, sheet, pr, m.s);
+  paper.remove();
+
+  const anims = [
+    sheet.animate(
+      [
+        { transform: m.transform, clipPath: m.clip },
+        { transform: 'none', clipPath: 'inset(0 0 0 0 round var(--sheet-r, 22px))' },
+      ],
+      { duration: UNFOLD_MS, easing: EASE_DECEL },
+    ),
+    ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: UNFOLD_MS * 0.35, easing: 'linear', fill: 'forwards' }),
+    ...contentParts(sheet).map((el) =>
+      el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: UNFOLD_MS * 0.5, delay: UNFOLD_MS * 0.3, easing: 'ease-out', fill: 'backwards' }),
+    ),
+  ];
+  await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+  ghost.remove();
+  layer.classList.remove('morphing');
+  return doorBtn;
+}
+
+/** Al cerrar: la página se pliega en hoja y la hoja vuelve a meterse en el cajón. */
+async function foldIntoDrawer(sheet: HTMLElement, doorBtn: HTMLElement) {
+  const layer = sheet.closest<HTMLElement>('.day-layer')!;
+  layer.classList.add('morphing');
+  doorBtn.classList.add('lifting');
+  const day = Number(doorBtn.dataset.day);
+  const paper = makePaper(doorBtn, day);
+  paper.style.transform = RISE_TO;
+  const pr = paper.getBoundingClientRect();
+  paper.style.visibility = 'hidden';
+  const m = toPaper(sheet, pr);
+  const ghost = paperGhost(paper, sheet, pr, m.s);
+  const FOLD_MS = 380;
+  const anims = [
+    sheet.animate(
+      [
+        { transform: 'none', clipPath: 'inset(0 0 0 0 round var(--sheet-r, 22px))' },
+        { transform: m.transform, clipPath: m.clip },
+      ],
+      { duration: FOLD_MS, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' },
+    ),
+    ...contentParts(sheet).map((el) => el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FOLD_MS * 0.4, easing: 'ease-in', fill: 'forwards' })),
+    ghost.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FOLD_MS * 0.35, delay: FOLD_MS * 0.65, easing: 'linear', fill: 'both' }),
+  ];
+  await Promise.all(anims.map((a) => a.finished.catch(() => undefined)));
+  // La hoja baja y se guarda en el cajón
+  sheet.style.visibility = 'hidden';
+  paper.style.visibility = '';
+  await paper.animate([{ transform: RISE_TO }, { transform: RISE_FROM }], { duration: 260, easing: EASE_DECEL, fill: 'forwards' }).finished;
+  paper.remove();
+  doorBtn.classList.remove('lifting', 'pulling');
 }

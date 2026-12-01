@@ -100,7 +100,7 @@ export function renderCalendar(root: HTMLElement) {
     if (!isUnlocked(day)) return toast(`Este cajón se abre el ${longDate(day)}.`);
     if (DAYS[day - 1].content.kind === 'pendiente') return toast(`El contenido del día ${day} está en camino.`);
     btn.classList.add('pulling');
-    setTimeout(() => (location.hash = `dia-${day}`), reducedMotion() ? 0 : 260);
+    setTimeout(() => (location.hash = `dia-${day}`), reducedMotion() ? 0 : 90);
   });
 
   // Al volver de un cajón con un adorno nuevo, deja ver el árbol un momento
