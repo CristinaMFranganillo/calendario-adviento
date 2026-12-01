@@ -24,7 +24,7 @@ const STAR = 'M60 12l11.5 24 26.5 3.5-19.3 18.5 4.8 26.2L60 71.6 36.5 84.2l4.8-2
 export function showFinale() {
   if (document.querySelector('.finale')) return;
   markShown();
-  const opened = DAYS.filter((d) => progress.get(d.day).seen).length;
+  const opened = DAYS.filter((d) => progress.get(d.day, 'diario').seen).length;
   const left = CONFIG.totalDays - opened;
   const christmas = currentDay() > CONFIG.totalDays;
 

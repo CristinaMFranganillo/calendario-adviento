@@ -26,6 +26,14 @@ const RENDERERS: { [K in DayContent['kind']]: Renderer<K> } = {
 };
 
 const TAGS = { leer: 'Para leer', escuchar: 'Para escuchar', pensar: 'Para pensar', pausar: 'Para pausar' } as const;
+/** Icono de línea de cada etiqueta (libro, auriculares, bombilla, taza). */
+const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const TAG_ICON = {
+  leer: ico('<path d="M12 6.5C10 5 7 4.6 4 5.2v13c3-.6 6-.2 8 1.3 2-1.5 5-1.9 8-1.3v-13c-3-.6-6-.2-8 1.3zM12 6.5v13"/>'),
+  escuchar: ico('<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3.5" y="14" width="4.5" height="6" rx="1.5"/><rect x="16" y="14" width="4.5" height="6" rx="1.5"/>'),
+  pensar: ico('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+  pausar: ico('<path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1.5 1 1.5 1 3M11.5 3.5c0 1.5 1 1.5 1 3"/>'),
+} as const;
 
 function renderContent(day: Day) {
   const render = RENDERERS[day.content.kind] as Renderer<typeof day.content.kind>;
@@ -44,8 +52,10 @@ export function openDay(dayNumber: number, onClose: () => void) {
     <section class="day-sheet" role="dialog" aria-modal="true" aria-labelledby="day-title">
       <div class="day-art day-art--${day.tag || 'none'}">
         <div class="day-meta">
-          ${day.tag ? `<span class="spark-tag">${TAGS[day.tag]}</span>` : ''}
-          <span class="day-date">${longDate(day.day)}</span>
+          <span class="day-line">
+            ${day.tag ? `<span class="spark-tag">${TAG_ICON[day.tag]}${TAGS[day.tag]}</span>` : ''}
+            <span class="day-date">${longDate(day.day)}</span>
+          </span>
         </div>
         <img src="${asset(tileSrc(day.day))}" alt="">
       </div>

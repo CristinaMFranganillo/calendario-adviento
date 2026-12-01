@@ -109,7 +109,7 @@
   font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #9a2f1c;
 }
 .gate--full .gate-kicker { color: var(--c-brass); }
-.gate-kicker::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
+
 .gate-name { font: 600 clamp(24px, 2.6vw, 30px)/1.1 var(--font-display); letter-spacing: -0.02em; color: var(--c-ink-deep); }
 .gate-desc { font-size: 15px; line-height: 1.5; color: var(--c-ink-soft); max-width: 40ch; }
 .gate-cta {
@@ -158,3 +158,40 @@
 @keyframes vt-out { to { opacity: 0; } }
 @keyframes vt-in { from { opacity: 0; transform: scale(1.03); } }
 @keyframes vt-in-back { from { opacity: 0; transform: scale(0.98); } }
+
+/* ─── Rótulo de la elección ─── */
+.choose { display: grid; gap: 14px; }
+.choose-title {
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--c-ink-soft);
+}
+.gate-chev { display: none; }
+
+/* ─── Móvil: dos filas compactas, miniatura a la izquierda y flecha a la derecha ─── */
+@media (max-width: 759px) {
+  .entry { padding-top: calc(36px + var(--safe-t)); }
+  .entry-in { align-content: start; gap: 30px; padding-top: 4px; }
+  .entry-lead { font-size: 15.5px; }
+  .gates { gap: 12px; }
+  .gate {
+    flex-direction: row; align-items: center; gap: 14px; padding: 10px; padding-right: 14px;
+    border-radius: 14px; min-height: 108px;
+  }
+  .gate:hover { transform: none; }
+  .gate:active { transform: scale(0.985); }
+  /* Miniatura cuadrada: el árbol sobre una fila de cajones */
+  .gate-scene { flex: none; width: 88px; aspect-ratio: 1; border-radius: 10px; }
+  .mini-tree { width: 50%; right: 25%; bottom: calc(36% - 1px); }
+  .mini-cab { left: 6%; right: 6%; height: 36%; padding: 6% 5% 0; }
+  .mini-top { top: -4px; height: 5px; }
+  .mini-doors { gap: 3px; padding-bottom: 4px; }
+  .mini-door:nth-child(n + 5) { display: none; }
+  .mini-door.today { box-shadow: 0 0 0 1.5px var(--c-yellow), 0 0 6px #f8c22c99; }
+  .mini-tag, .mini-star, .mini-pull { display: none; }
+  .gate-copy { flex: 1; padding: 0; gap: 3px; }
+  .gate-kicker { display: none; }
+  .gate-name { font-size: 20px; }
+  .gate-desc { font-size: 14px; line-height: 1.4; }
+  .gate-cta { display: none; }
+  .gate-chev { display: block; flex: none; width: 22px; height: 22px; color: var(--c-ink-deep); opacity: 0.6; }
+  :root[data-light='night'] .gate-chev { color: var(--c-title); }
+}

@@ -83,28 +83,33 @@ body.no-scroll { overflow: hidden; }
 .day-art {
   --tint: #edf2f4; --accent: #1e2c35;
   position: relative; flex: none; overflow: hidden;
-  height: clamp(132px, 24vh, 196px); margin: 0 -22px;
+  height: clamp(140px, 24vh, 196px); margin: 0 -22px;
   background: var(--tint);
 }
 .day-art--leer { --tint: #f7ece8; --accent: #9a2f1c; }
 .day-art--escuchar { --tint: #f6f0e1; --accent: #7d5a17; }
 .day-art--pensar { --tint: #e9eef1; --accent: #1e2c35; }
 .day-art--pausar { --tint: #e6eff3; --accent: #33596b; }
+/* Lámina entera a la derecha: el número de cada día siempre se ve completo */
 .day-art img {
-  position: absolute; right: -6%; top: 50%; height: 135%; width: auto; max-width: 60%;
-  object-fit: contain; object-position: right center;
-  transform: translateY(-46%) rotate(-5deg);
+  position: absolute; left: 44%; top: 13%; width: calc(56% - 64px); height: 74%;
+  object-fit: contain; object-position: center;
+  transform: rotate(-3deg);
+  filter: drop-shadow(0 6px 10px #1e2c3518);
 }
+/* Etiqueta con su icono y, debajo, la fecha */
 .day-meta {
   position: absolute; left: 22px; bottom: 18px; z-index: 1;
-  display: grid; gap: 4px;
+  display: grid; gap: 10px; justify-items: start;
 }
+.day-line { display: grid; justify-items: start; gap: 8px; }
 .spark-tag {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-size: 13px; font-weight: 600; color: var(--accent);
+  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 0 8px; border-radius: 99px;
+  font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent);
+  background: #ffffffb3; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent);
 }
-.spark-tag::before { content: ''; width: 18px; height: 2px; border-radius: 2px; background: currentColor; }
-.day-date { font-size: 14px; color: #4a4f54; }
+.spark-tag svg { width: 15px; height: 15px; flex: none; }
+.day-date { font-size: 13.5px; color: #4a4f54; }
 .day-close {
   position: absolute; top: calc(10px + var(--safe-t)); right: 10px; z-index: 3;
   width: 40px; height: 40px; border-radius: 50%;
@@ -115,7 +120,7 @@ body.no-scroll { overflow: hidden; }
 .day-close svg { width: 18px; height: 18px; }
 @media (min-width: 700px) {
   .day-art { margin: 0 -32px; }
-  .day-meta { left: 32px; bottom: 22px; }
+  .day-meta { left: 32px; bottom: 24px; }
   .day-close { top: 12px; right: 12px; }
 }
 
